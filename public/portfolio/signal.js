@@ -1,6 +1,5 @@
 const $ = (selector) => document.querySelector(selector);
 const clip = $(".clip"),
-  pause = $("#pause"),
   canvas = $(".art");
 const water = $(".water"),
   ahoy = $("#ahoy"),
@@ -143,10 +142,8 @@ const panels = [...document.querySelectorAll(".clip,.ahshots")];
 const inView = new Set();
 function sync() {
   const active = play && !document.hidden;
-  pause.textContent = play ? "Pause" : "Play";
   for (const panel of panels) {
     const video = panel.querySelector("video");
-    panel.querySelector(".demo-pause").textContent = pause.textContent;
     if (!active || !inView.has(panel)) {
       video.pause();
       continue;
@@ -165,10 +162,6 @@ function sync() {
   cancelAnimationFrame(raf);
   if (active && (showRelay || showAhoy)) raf = requestAnimationFrame(run);
 }
-pause.onclick = () => {
-  play = !play;
-  sync();
-};
 reduced.onchange = () => {
   play = !reduced.matches;
   sync();
@@ -196,14 +189,11 @@ resize.observe(water);
 for (const panel of panels) {
   observer.observe(panel);
   const zoom = panel.querySelector(".enlarge");
-  const localPause = panel.querySelector(".demo-pause");
-  localPause.onclick = () => pause.click();
   function expand(open) {
     // Measure before and after normal document reflow. Only the transform animates.
     const before = panel.getBoundingClientRect();
     panel.getAnimations().forEach((animation) => animation.cancel());
     panel.classList.toggle("expanded", open);
-    localPause.hidden = !open;
     zoom.setAttribute("aria-expanded", String(open));
     zoom.setAttribute(
       "aria-label",

@@ -269,43 +269,6 @@ footer img {
   object-fit: cover;
   border-radius: 50%;
 }
-.controls {
-  position: fixed;
-  bottom: 15px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 6px;
-  border: 1px solid #ffffff32;
-  background: #10141ae8;
-  box-shadow: 0 5px 22px #0004;
-  backdrop-filter: blur(16px);
-  color: #f1f5fa;
-  border-radius: 30px;
-  font: 500 13px DM;
-  white-space: nowrap;
-}
-.controls :is(button, a) {
-  padding: 6px 10px;
-  font-size: 17px;
-  line-height: 1.12;
-  border-radius: 20px;
-}
-.controls span {
-  padding: 0 6px;
-}
-.controls button#pause {
-  font-size: 13px;
-  border: 1px solid #fff3;
-  min-width: 59px;
-}
-.controls :is(button, a):hover {
-  background: #ffffff21;
-  text-decoration: none;
-}
 .d2 {
   --bg: #0d1019;
 }
@@ -461,17 +424,6 @@ footer img {
     align-items: start;
     font-size: 16px;
   }
-  .controls {
-    font-size: 12px;
-    gap: 0;
-  }
-  .controls :is(button, a) {
-    padding: 6px 8px;
-  }
-  .controls button#pause {
-    min-width: 52px;
-    font-size: 12px;
-  }
 }
 @media (max-width: 460px) {
   .site {
@@ -492,17 +444,8 @@ footer img {
   .d2 .copy {
     padding-bottom: 76px;
   }
-  .controls span {
-    padding: 0 3px;
-  }
 }
 @media (max-width: 360px) {
-  .controls :is(button, a) {
-    padding-inline: 6px;
-  }
-  .controls span {
-    font-size: 11px;
-  }
   .site div {
     font-size: 13px;
   }

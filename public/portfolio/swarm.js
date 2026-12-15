@@ -1771,7 +1771,6 @@ var RelayExperts = (() => {
   new ResizeObserver(resize).observe(surface.parentElement);
   addEventListener("scroll", request, { passive: true });
   document.addEventListener("visibilitychange", request);
-  pause.addEventListener("click", request);
   reduced.addEventListener("change", request);
   document.fonts.ready.then(request);
   resize();

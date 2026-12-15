@@ -89,71 +89,23 @@
 .d2 #ahoy:has(.expanded) .textblock {
   width: var(--wide);
 }
-:is(.clip, .ahshots) .enlarge {
-  position: absolute;
-  inset: 0;
+.enlarge {
+  display: block;
   width: 100%;
   height: 100%;
   cursor: zoom-in;
-  z-index: 3;
 }
-:is(.clip, .ahshots) .enlarge:focus-visible {
+.enlarge video {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.enlarge:focus-visible {
   outline-offset: -3px;
   border-radius: inherit;
 }
-.enlarge svg,
-:is(.clip, .ahshots) .demo-pause {
-  position: absolute;
-  left: auto;
-  top: 12px;
-  right: 12px;
-  bottom: auto;
-  background: #0a1422cf;
-  border: 1px solid #ffffff30;
-  color: white;
-  border-radius: 9px;
-  width: 36px;
-  height: 36px;
-}
-.enlarge svg {
-  padding: 8px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  opacity: 0;
-  transition: opacity 0.25s;
-}
-.enlarge:is(:hover, :focus-visible) svg,
-.expanded .enlarge svg {
-  opacity: 1;
-}
 .expanded .enlarge {
   cursor: zoom-out;
-}
-.expanded svg path {
-  d: path("M6 6L18 18M6 18L18 6");
-}
-:is(.clip, .ahshots) .demo-pause {
-  right: 56px;
-  z-index: 4;
-  width: 68px;
-  font: 500 14px DM;
-}
-@media (hover: none) {
-  .enlarge svg {
-    opacity: 0.85;
-    width: 28px;
-    height: 28px;
-    top: 6px;
-    right: 6px;
-    padding: 6px;
-  }
-  :is(.clip, .ahshots) .demo-pause {
-    height: 28px;
-    right: 40px;
-    top: 6px;
-  }
 }
 #story {
   scroll-margin-top: -16px;
@@ -345,23 +297,6 @@
   #story #team {
     min-height: 190svh;
   }
-}
-/* Leave the artwork unobstructed on the direct story preview. */
-.d2.harbour .controls {
-  left: auto;
-  right: 14px;
-  bottom: 12px;
-  transform: none;
-  background: #0b1221aa;
-  border: none;
-  padding: 0;
-}
-.d2.harbour .controls :is(a, span, .hide) {
-  display: none;
-}
-.d2.harbour #pause {
-  font-size: 12px;
-  padding: 8px 14px;
 }
 #story .research-link {
   white-space: normal;
