@@ -253,6 +253,7 @@ button:focus-visible {
     padding: 14px 16px;
   }
   .page .nav {
+    flex-wrap: wrap;
     gap: 10px;
   }
   .page .nav-prompt {

@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 import { analyticsHosts } from '../data/analytics.mjs';
 import { startStaticServer } from './static-server.mjs';
 
-const routes = ['/', '/resume/', '/contact/', '/privacy/'];
+const routes = ['/', '/portfolio/', '/resume/', '/contact/', '/privacy/'];
 const expectedWebsiteId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
 const expectAnalytics = process.env.ANALYTICS_EXPECTED === 'true';
 const viewports = [

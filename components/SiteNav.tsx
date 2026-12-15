@@ -7,6 +7,7 @@ import ThemeToggle from './ThemeToggle';
 
 const links = [
   { href: '/', label: 'About' },
+  { href: '/portfolio/', label: 'Portfolio' },
   { href: '/resume/', label: 'Resume' },
   { href: '/contact/', label: 'Contact' },
 ];
@@ -17,7 +18,9 @@ export default function SiteNav() {
     <nav className="nav" aria-label="Primary navigation" style={{ marginBottom: 20 }}>
       <div className="nav-prompt mono">{site.prompt}</div>
       <div className="nav-links">
-        {links.map((l) => (
+        {links.map((l) => l.href === '/portfolio/' ? (
+          <a key={l.href} href={l.href}>{l.label}</a>
+        ) : (
           <Link
             key={l.href}
             href={l.href}
