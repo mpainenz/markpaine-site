@@ -139,7 +139,9 @@ try {
   const analyticsPage = await analyticsContext.newPage();
 
   await analyticsPage.goto(`${staticServer.baseUrl}/contact/`);
-  for (const eventName of ['github-click', 'linkedin-click', 'instagram-click']) {
+  assert.equal(await analyticsPage.getByRole('link', { name: /instagram/i }).count(), 0);
+  assert.equal(await analyticsPage.locator('a[href*="instagram.com"]').count(), 0);
+  for (const eventName of ['github-click', 'linkedin-click']) {
     assert.ok((await analyticsPage.locator(`[data-umami-event="${eventName}"]`).count()) >= 1, `Missing ${eventName} event`);
   }
   const emailButton = analyticsPage.locator('button.btn-accent');
