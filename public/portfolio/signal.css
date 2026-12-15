@@ -112,6 +112,7 @@
   display: block;
   position: relative;
   isolation: isolate;
+  overflow: clip;
   background: #0d1019;
   width: 100%;
   padding: 0;
@@ -125,12 +126,14 @@
   height: 100svh;
   margin-bottom: -100svh;
   pointer-events: none;
-  overflow: hidden;
 }
 .swarm canvas {
   display: block;
   width: 100%;
+  /* Keep the sticky anchor at the small viewport height. Paint past it
+     so the browser toolbar can slide away without resizing the canvas. */
   height: 100%;
+  height: 100lvh;
 }
 #story .chapters {
   display: block;

@@ -41,6 +41,22 @@ try {
         assert.equal(await current.innerText(), 'Available', 'The current role panel must show job availability');
       }
 
+      if (route === '/portfolio/' && viewport.name === 'mobile') {
+        // Emulate the toolbar sliding away while the sticky anchor retains
+        // its small viewport height. The canvas must fill the extra space.
+        await page.addStyleTag({ content: '#story .swarm { height: calc(100vh - 76px); margin-bottom: calc(76px - 100vh); }' });
+        for (const id of ['team', 'hosting', 'design', 'platforms']) {
+          const [top, bottom] = await page.evaluate((chapter) => {
+            document.getElementById(chapter).scrollIntoView({ block: 'start', behavior: 'instant' });
+            scrollBy(0, 32);
+            const rect = document.querySelector('.swarm canvas').getBoundingClientRect();
+            return [rect.top, rect.bottom];
+          }, id);
+          assert.ok(top <= 1 && bottom >= viewport.height - 1, `Portfolio backdrop does not cover ${id}`);
+        }
+        await page.evaluate(() => scrollTo(0, 0));
+      }
+
       if (route === '/resume/') {
         const marks = await page.locator('.company-mark').evaluateAll((logos) =>
           logos.map((logo) => {

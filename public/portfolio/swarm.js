@@ -406,6 +406,7 @@ var RelayExperts = (() => {
     visible = false,
     raf = 0,
     prev = 0,
+    scrollPending = false,
     t = 0;
   function line(x, y, u, v, color, width = 1) {
     c.beginPath();
@@ -1176,9 +1177,13 @@ var RelayExperts = (() => {
     const key = [W, H, progress.toFixed(4)].join("/");
     if (key !== skyKey) {
       skyKey = key;
-      skyScale = min(devicePixelRatio, 1.8);
-      shore.width = Math.ceil(W * skyScale);
-      shore.height = Math.ceil(h * skyScale);
+      // Reuse the same backing store as the sun moves.
+      skyScale = min(devicePixelRatio, mobile ? 1.35 : 1.8);
+      const width = Math.ceil(W * skyScale), height = Math.ceil(h * skyScale);
+      if (shore.width !== width || shore.height !== height) {
+        shore.width = width;
+        shore.height = height;
+      }
       sky.setTransform(skyScale, 0, 0, skyScale, 0, 0);
       const blend = (a, b) => tint(a, b, d);
       const g = sky.createLinearGradient(0, 0, 0, h);
@@ -1315,7 +1320,9 @@ var RelayExperts = (() => {
     const light = (1 - d * 0.42) * (1 - night),
       spark = tint("fffdec", "ffc482", d),
       glint = tint("ffffff", "ffdf99", d);
-    for (const [x, y, k, p] of noise) {
+    const ripples = mobile ? 850 : noise.length;
+    for (let i = 0; i < ripples; i++) {
+      const [x, y, k, p] = noise[i];
       const depth = y * y,
         Y = h + depth * (H - h),
         run = (1 + depth * 5) * (0.4 + k * 4);
@@ -1338,7 +1345,7 @@ var RelayExperts = (() => {
       }
     }
     // Fine, broken specular streaks narrow towards the horizon.
-    for (let i = 0; i < 650; i++) {
+    for (let i = 0; i < (mobile ? 260 : 650) && night < 1; i++) {
       const [a, b, z, k] = noise[i];
       const phase = sin(3 * t + 42 * b + k * 16) * 0.5 + 0.5;
       const x = sx + (a - 0.5) * r * (0.82 + b * 2.7) + sin(2 * t + 21 * b) * 5;
@@ -1390,7 +1397,7 @@ var RelayExperts = (() => {
   const fingerprintTurn = 1.12;
   function sampleShape(id) {
     if (samples.has(id)) return samples.get(id);
-    const side = 608,
+    const side = mobile ? 304 : 608,
       plate = document.createElement("canvas"),
       original = c;
     plate.width = plate.height = side;
@@ -1398,6 +1405,7 @@ var RelayExperts = (() => {
     try {
       c = plate.getContext("2d", { willReadFrequently: true });
       c.translate(side / 2, side / 2);
+      c.scale(side / 608, side / 608);
       if (id === 3) local();
       if (id === 5) research();
       if (id === 1) {
@@ -1415,12 +1423,13 @@ var RelayExperts = (() => {
         const j = (x + y * side) * 4;
         const strength =
           ((pixels[j] + pixels[j + 1] + pixels[j + 2]) * pixels[j + 3]) / 765;
-        if (strength > 38) points.push([x - side / 2, y - side / 2]);
+        if (strength > 38)
+          points.push([(x * 608) / side - 304, (y * 608) / side - 304]);
       }
     // Match neighbourhoods by splitting both shapes at their median
     // on alternating axes. Nearby grains travel together on reverse too.
     function spatialOrder(group, axis) {
-      if (group.length < 3) return group;
+      if (group.length < (mobile ? 8 : 3)) return group;
       group.sort((a, b) => a[axis] - b[axis]);
       const mid = floor(group.length / 2);
       return spatialOrder(group.slice(0, mid), 1 - axis).concat(
@@ -1446,7 +1455,7 @@ var RelayExperts = (() => {
     c.save();
     c.translate(W * (mobile ? 0.5 : 0.747), y);
     c.scale(scale, scale);
-    const count = mobile ? 3100 : 6200;
+    const count = mobile ? 2200 : 6200;
     const palette =
       from === 3
         ? ["#66f1c5", "#86dbff", "#cee5ff", "#b79eff", "#efcaff"]
@@ -1598,14 +1607,17 @@ var RelayExperts = (() => {
     c.restore();
   }
   function resize() {
-    W = surface.parentElement.clientWidth;
-    H = surface.parentElement.clientHeight;
+    const width = surface.clientWidth, height = surface.clientHeight;
+    if (!width || !height || (W === width && H === height)) return;
+    W = width;
+    H = height;
     mobile = W <= 830;
+    scrollPending = true;
     const scale = min(mobile ? 1.35 : 1.6, devicePixelRatio);
     if (!mobile) for (const chapter of chapters) chapter.style.maskImage = "";
-    surface.width = W * scale;
-    surface.height = H * scale;
-    c.setTransform(scale, 0, 0, scale, 0, 0);
+    surface.width = Math.round(W * scale);
+    surface.height = Math.round(H * scale);
+    c.setTransform(surface.width / W, 0, 0, surface.height / H, 0, 0);
     request();
   }
   const order = chapters.map(
@@ -1623,12 +1635,15 @@ var RelayExperts = (() => {
   function draw(stamp) {
     raf = 0;
     if (!visible || document.hidden) return;
-    if (play && stamp - prev < 26) {
+    // Keep idle effects at their original cadence. A swipe needs a fresh
+    // position on every frame so the artwork travels with the text.
+    if (play && !scrollPending && stamp - prev < 26) {
       request();
       return;
     }
     if (play) t += min(0.08, (stamp - prev) / 1000);
     prev = stamp;
+    scrollPending = false;
     c.clearRect(0, 0, W, H);
     const boxes = chapters.map((e) => e.getBoundingClientRect());
     const offset = surface.getBoundingClientRect().top;
@@ -1638,13 +1653,12 @@ var RelayExperts = (() => {
     );
     const telecom = order.indexOf(2),
       security = order.indexOf(4);
-    const gap = mobile
-      ? chapters[telecom].querySelector("h3").getBoundingClientRect().top -
-        boxes[telecom].top
-      : 0;
-    const securityTop = mobile
-      ? chapters[security].querySelector("h3").getBoundingClientRect().top - gap
-      : boxes[security].top;
+    // Read all geometry before writing the text masks.
+    const headings = mobile
+      ? chapters.map((el) => el.querySelector("h3").getBoundingClientRect().top)
+      : [];
+    const gap = mobile ? headings[telecom] - boxes[telecom].top : 0;
+    const securityTop = mobile ? headings[security] - gap : boxes[security].top;
     // On phones the security copy follows the telco text directly, with
     // both sharing the same space for the globe.
     const span = max(1, securityTop - boxes[telecom].top);
@@ -1653,17 +1667,7 @@ var RelayExperts = (() => {
     );
     const hosting = order.indexOf(3),
       researchIndex = order.indexOf(5);
-    const pinned = mobile
-      ? boxes
-          .slice(hosting)
-          .map(
-            (b, i) =>
-              chapters[hosting + i].querySelector("h3").getBoundingClientRect()
-                .top -
-              offset -
-              gap,
-          )
-      : [];
+    const pinned = headings.slice(hosting).map((top) => top - offset - gap);
     const transition = (j) =>
       clamp((0.93 - pinned[j] / max(1, pinned[j] - pinned[j - 1])) / 0.86);
     const pos = boxes.reduce((sum, b, i) => {
@@ -1733,8 +1737,7 @@ var RelayExperts = (() => {
       }
       for (let i = 1; i < hosting; i++) {
         if (i === telecom || i === security) continue;
-        const b =
-          chapters[i].querySelector("h3").getBoundingClientRect().top - offset;
+        const b = headings[i] - offset;
         const a = boxes[i].top - offset;
         if (b < 0 || a > H) continue;
         render(order[i], (a + b) / 2, min(W / 690, (b - a) / 615), 1);
@@ -1764,12 +1767,33 @@ var RelayExperts = (() => {
   function request() {
     if (visible && !document.hidden && !raf) raf = requestAnimationFrame(draw);
   }
+  // Prepare one shape at a time before its first transition. This keeps
+  // pixel reads and sorting out of the frame that starts the particle flight.
+  const pending = [3, 5, 1];
+  function prepare() {
+    if (!mobile || !play || !pending.length) return;
+    const id = pending.shift();
+    if (!samples.has(id)) sampleShape(id);
+    if (pending.length) schedulePreparation();
+  }
+  function schedulePreparation() {
+    if ("requestIdleCallback" in window) requestIdleCallback(prepare);
+    else setTimeout(prepare, 120);
+  }
+  new IntersectionObserver((entries, observer) => {
+    if (!entries.at(-1).isIntersecting) return;
+    observer.disconnect();
+    schedulePreparation();
+  }, { rootMargin: "100% 0px" }).observe(chapters[0]);
   new IntersectionObserver((entries) => {
     visible = entries.at(-1).isIntersecting;
     if (visible) request();
   }).observe(document.querySelector("#story"));
-  new ResizeObserver(resize).observe(surface.parentElement);
-  addEventListener("scroll", request, { passive: true });
+  new ResizeObserver(resize).observe(surface);
+  addEventListener("scroll", () => {
+    scrollPending = mobile;
+    request();
+  }, { passive: true });
   document.addEventListener("visibilitychange", request);
   reduced.addEventListener("change", request);
   document.fonts.ready.then(request);
